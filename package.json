@@ -1,0 +1,49 @@
+{
+  "name": "nekojom",
+  "version": "1.3.0",
+  "description": "Nekojom - Roblox Multi-Instance Manager (เปิดหลายจอ, Rejoin, เช็ค Captcha, Cookie, Lock FPS/CPU/RAM, Auto Update)",
+  "main": "main.js",
+  "author": "Nekojom",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64",
+    "build:win:nsis": "electron-builder --win nsis --x64",
+    "build:win:all": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nekojom.app",
+    "productName": "Nekojom",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "renderer/**/*",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "Nekojom-${version}-win-x64.${ext}",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Nekojom-${version}-win-x64.${ext}"
+    }
+  }
+}

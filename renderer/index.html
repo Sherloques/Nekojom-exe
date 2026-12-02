@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https:;">
+<title>Nekojom</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- ===== Title bar ===== -->
+  <header id="titlebar">
+    <div class="title-left">
+      <span class="logo">Nekojom</span>
+      <span class="version-badge" id="versionBadge">version-1.0.0</span>
+    </div>
+    <div class="title-right">
+      <button class="icon-btn" id="themeBtn" title="ธีม">☀</button>
+      <button class="icon-btn" id="helpBtn" title="ช่วยเหลือ">?</button>
+      <button class="win-btn" id="minBtn" title="ย่อ">—</button>
+      <button class="win-btn" id="maxBtn" title="ขยาย">▢</button>
+      <button class="win-btn close" id="closeBtn" title="ปิด">✕</button>
+    </div>
+  </header>
+
+  <div id="body">
+    <!-- ===== Sidebar ===== -->
+    <aside id="sidebar">
+      <nav id="nav">
+        <button class="nav-item active" data-page="accounts"><span class="nav-ico">👥</span> Accounts</button>
+        <button class="nav-item" data-page="groups"><span class="nav-ico">🗂</span> Groups</button>
+        <button class="nav-item" data-page="screens"><span class="nav-ico">🖥</span> Screens</button>
+        <button class="nav-item" data-page="charts"><span class="nav-ico">📊</span> Charts</button>
+        <button class="nav-item" data-page="mixer"><span class="nav-ico">🎚</span> Mixer</button>
+        <button class="nav-item" data-page="generator"><span class="nav-ico">✂</span> Generator</button>
+        <button class="nav-item" data-page="settings"><span class="nav-ico">⚙</span> Settings</button>
+        <button class="nav-item" data-page="logs"><span class="nav-ico">📺</span> Logs</button>
+        <button class="nav-item" data-page="credits"><span class="nav-ico">♥</span> Credits</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button id="killBtn" class="kill-btn">⏻ Kill Roblox</button>
+        <div class="toggle-row">
+          <span>⚡ Anti-AFK</span>
+          <label class="switch"><input type="checkbox" id="antiAfkToggle"><span class="slider"></span></label>
+        </div>
+        <div class="saved-card">
+          <div class="saved-title" id="savedCount">0 account saved</div>
+          <div class="saved-sub" id="savedSub">Last saved just now</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== Main ===== -->
+    <main id="main">
+      <!-- Accounts -->
+      <section class="page active" id="page-accounts">
+        <div class="page-head">
+          <div>
+            <h1>Accounts</h1>
+            <p class="sub" id="accountsSub">0 account saved</p>
+          </div>
+          <div class="head-actions">
+            <div class="search-box">
+              <span class="search-ico">🔍</span>
+              <input id="searchInput" type="text" placeholder="Search accounts...">
+            </div>
+            <button class="btn ghost" id="filterBtn">☰ Filter</button>
+            <div class="view-toggle">
+              <button class="view-btn active" id="gridBtn" title="มุมมองตาราง">▦</button>
+              <button class="view-btn" id="listBtn" title="มุมมองรายการ">☰</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn small" id="checkAllBtn">✓ เช็คสถานะ Cookie ทั้งหมด</button>
+          <button class="btn small ghost" id="captchaBtn">🛡 เช็ค Captcha</button>
+          <button class="btn small ghost" id="launchAllBtn">▶ เปิดทั้งหมด</button>
+          <button class="btn small ghost" id="launchDoubleBtn" title="เปิดไอดีเดิมซ้ำ (2 จอต่อบัญชี)">⧉ เปิดไอดีเดิมซ้ำ</button>
+          <button class="btn small ghost" id="verifyAllBtn" title="ตรวจว่า Cookie แลก authentication ticket ได้จริง">🔑 ตรวจการล็อกอิน</button>
+          <span class="toolbar-status" id="procStatus">Roblox: 0 process</span>
+        </div>
+        <div id="filterBar" class="filter-bar hidden">
+          <button class="chip active" data-filter="all">ทั้งหมด</button>
+          <button class="chip" data-filter="valid">Valid</button>
+          <button class="chip" data-filter="expired">Expired</button>
+          <button class="chip" data-filter="unknown">Unknown</button>
+          <button class="chip" data-filter="running">กำลังรัน</button>
+        </div>
+        <div id="accountsGrid" class="accounts-grid"></div>
+        <div id="accountsList" class="accounts-list hidden"></div>
+      </section>
+
+      <!-- Groups -->
+      <section class="page" id="page-groups">
+        <div class="page-head"><div><h1>Groups</h1><p class="sub">จัดกลุ่มบัญชีเพื่อเปิดพร้อมกัน</p></div></div>
+        <div class="card">
+          <h3>สร้างกลุ่มใหม่</h3>
+          <div class="row">
+            <input id="groupName" type="text" placeholder="ชื่อกลุ่ม เช่น ฟาร์มหลัก">
+            <button class="btn" id="createGroupBtn">+ สร้างกลุ่ม</button>
+          </div>
+          <div id="groupAccounts" class="check-list"></div>
+        </div>
+        <div id="groupsList" class="groups-list"></div>
+      </section>
+
+      <!-- Screens -->
+      <section class="page" id="page-screens">
+        <div class="page-head">
+          <div><h1>Screens</h1><p class="sub">จัดการหน้าต่าง Roblox หลายจอ — จัดเรียง, ย่อ, สลับหน้าต่าง, จำขนาดล่าสุด</p></div>
+          <div class="head-actions">
+            <button class="btn" id="tileBtn">▦ จัดหน้าต่างทั้งหมด</button>
+            <button class="btn ghost" id="saveBoundsBtn">💾 จำขนาดตอนนี้</button>
+            <button class="btn ghost" id="clearCookiesBtn2">🧹 ล้าง Cookie</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>รูปแบบการจัด</h3>
+          <div class="row wrap">
+            <label>จำนวนคอลัมน์
+              <select id="tileCols">
+                <option value="1">1 (เรียงลง)</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <label>ขนาดที่จำไว้ <span class="hint" id="boundsInfo">-</span></label>
+          </div>
+          <p class="hint">ขนาด/ตำแหน่งหน้าต่างจะถูกจำแยกตามบัญชี และคืนให้อัตโนมัติเมื่อเปิดเกมรอบถัดไป (ถ้าเปิด Remember window size ไว้)</p>
+        </div>
+        <div id="screensGrid" class="screens-grid"></div>
+      </section>
+
+      <!-- Charts -->
+      <section class="page" id="page-charts">
+        <div class="page-head"><div><h1>Charts</h1><p class="sub">สถิติบัญชีและ Roblox process</p></div></div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-num" id="statAccounts">0</div><div class="stat-label">บัญชีทั้งหมด</div></div>
+          <div class="stat-card"><div class="stat-num" id="statValid">0</div><div class="stat-label">Cookie Valid</div></div>
+          <div class="stat-card"><div class="stat-num" id="statExpired">0</div><div class="stat-label">Cookie Expired</div></div>
+          <div class="stat-card"><div class="stat-num" id="statRunning">0</div><div class="stat-label">Roblox กำลังรัน</div></div>
+        </div>
+        <div class="card">
+          <h3>จำนวน Roblox process (เรียลไทม์)</h3>
+          <canvas id="procChart" width="900" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3>บัญชีตามสถานะ</h3>
+          <canvas id="statusChart" width="900" height="220"></canvas>
+        </div>
+      </section>
+
+      <!-- Mixer -->
+      <section class="page" id="page-mixer">
+        <div class="page-head"><div><h1>Mixer</h1><p class="sub">สุ่มลำดับเปิด + สุ่มโปรไฟล์ FPS/CPU/RAM</p></div></div>
+        <div class="card">
+          <h3>ตั้งค่า Mixer</h3>
+          <div class="row wrap">
+            <label>FPS สุ่มช่วง <input id="mixFpsMin" type="number" value="30" min="10" max="240"> – <input id="mixFpsMax" type="number" value="60" min="10" max="240"></label>
+            <label>CPU คอร์ <input id="mixCpu" type="number" value="2" min="1" max="16"></label>
+            <label>RAM (MB) <input id="mixRam" type="number" value="2048" min="256" max="8192"></label>
+            <button class="btn" id="mixLaunchBtn">🎲 Mix &amp; Launch</button>
+          </div>
+          <p class="hint">Mixer จะสุ่มลำดับบัญชีที่เลือก และสุ่ม FPS ตามช่วงที่กำหนด แล้วเปิดทีละบัญชีตามระยะห่างใน Settings</p>
+          <div id="mixAccounts" class="check-list"></div>
+        </div>
+      </section>
+
+      <!-- Generator -->
+      <section class="page" id="page-generator">
+        <div class="page-head"><div><h1>Generator</h1><p class="sub">สร้างโปรไฟล์ทดสอบ / ลิงก์ Rejoin / สคริปต์เปิดหลายจอ</p></div></div>
+        <div class="card">
+          <h3>สร้างโปรไฟล์สุ่ม</h3>
+          <div class="row wrap">
+            <label>จำนวน <input id="genCount" type="number" value="5" min="1" max="50"></label>
+            <button class="btn" id="genProfileBtn">สร้างโปรไฟล์</button>
+            <button class="btn ghost" id="genCopyBtn">คัดลอก JSON</button>
+          </div>
+          <pre id="genOutput" class="output"></pre>
+        </div>
+        <div class="card">
+          <h3>สร้างลิงก์ Rejoin</h3>
+          <div class="row wrap">
+            <input id="genPlaceId" type="text" placeholder="PlaceId">
+            <input id="genJobId" type="text" placeholder="JobId (เซิร์ฟเวอร์)">
+            <button class="btn" id="genLinkBtn">สร้างลิงก์</button>
+            <button class="btn ghost" id="genOpenBtn">เปิดลิงก์</button>
+          </div>
+          <pre id="genLinkOutput" class="output"></pre>
+        </div>
+        <div class="card">
+          <h3>สร้างไฟล์ .bat เปิดหลายจอ</h3>
+          <p class="hint">สร้างสคริปต์เปิด Roblox หลายจอจากบัญชีที่บันทึกไว้ (ต้องตั้งค่า Roblox path ใน Settings ก่อน)</p>
+          <button class="btn" id="genBatBtn">สร้างไฟล์ .bat</button>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><h1>Settings</h1><p class="sub">ตั้งค่า Nekojom</p></div></div>
+        <div class="card">
+          <h3>Roblox</h3>
+          <div class="field"><label>RobloxPlayerBeta.exe (ว่างไว้ = ค้นหาอัตโนมัติ)</label>
+            <div class="row"><input id="setExePath" type="text" placeholder="C:\Users\...\RobloxPlayerBeta.exe"><button class="btn ghost" id="pickExeBtn">เลือกไฟล์...</button></div>
+            <p class="hint" id="exeFound"></p>
+          </div>
+          <div class="field"><label>วิธีเปิด (Multi-Instance)</label>
+            <select id="setLaunchMethod"><option value="deeplink">Deep Link (roblox://)</option><option value="exe">เปิดไฟล์ .exe ตรง ๆ</option></select>
+          </div>
+          <div class="field"><label>PlaceId เริ่มต้น (เกมที่จะเข้า ถ้าบัญชีไหนไม่ได้ใส่ PlaceId)</label><input id="setDefaultPlaceId" type="text" placeholder="เช่น 920587237 (เว้นว่าง = ใช้เกมล่าสุดของบัญชีนั้น)"></div>
+          <div class="field"><label>ระยะห่างระหว่างเปิดแต่ละจอ (วินาที)</label><input id="setLaunchDelay" type="number" min="0" max="30"></div>
+          <label class="check"><input type="checkbox" id="setMultiInstance"> เปิด Multi-Instance (จับ singleton ไม่ให้ Roblox ปิดจอเก่า)</label>
+          <label class="check"><input type="checkbox" id="setPreventDuplicate"> กดเปิดบัญชีเดิมซ้ำ = ปิดจอเก่าแล้วเปิดใหม่ (ไม่ทับซ้อนกัน)</label>
+          <p class="hint">ทุกครั้งที่กด Start โปรแกรมจะแลก Cookie เป็น <b>authentication ticket</b> แล้วส่งให้ตัวเกม เพื่อให้ล็อกอินเข้าบัญชีนั้นอัตโนมัติ (ถ้าไม่ได้ทำขั้นนี้ เกมจะขึ้นว่า "ยังไม่ได้ล็อกอิน")</p>
+        </div>
+        <div class="card">
+          <h3>วินิจฉัย (กด Start แล้วไม่มีจอขึ้น?)</h3>
+          <p class="hint">ตรวจว่า Windows รู้จัก Roblox, ตัวเกมอยู่ที่ไหน, Multi-Instance ทำงานอยู่ไหม และวิธีเปิดที่ใช้</p>
+          <button class="btn" id="diagBtn">🩺 ตรวจระบบ</button>
+          <div id="diagOutput" class="output"></div>
+        </div>
+        <div class="card">
+          <h3>ตรวจการล็อกอิน</h3>
+          <p class="hint">ตรวจว่าบัญชีที่เลือกแลก authentication ticket ได้จริง ถ้าขึ้น EXPIRED/Cookie หมดอายุ ให้กด ✎ แล้ววาง Cookie ใหม่</p>
+          <div id="verifyOutput" class="output"></div>
+        </div>
+        <div class="card">
+          <h3>🔁 Auto Rejoin (ปรับละเอียดได้)</h3>
+          <label class="check"><input type="checkbox" id="setAutoRejoin"> เปิด Auto Rejoin (เปิดใหม่เมื่อเกมปิด/หลุด)</label>
+          <div class="grid2">
+            <div class="field"><label>หน่วงก่อน Rejoin (วินาที)</label><input id="setRejoinDelay" type="number" min="1" max="600"></div>
+            <div class="field"><label>สุ่มเพิ่ม (jitter) 0–N วินาที</label><input id="setRejoinJitter" type="number" min="0" max="120" title="กันทุกบัญชีกลับเข้าพร้อมกันจนเซิร์ฟเวอร์ดีด"></div>
+            <div class="field"><label>จำนวนครั้งสูงสุด (0 = ไม่จำกัด)</label><input id="setRejoinMaxAttempts" type="number" min="0" max="100"></div>
+            <div class="field"><label>หน่วงสูงสุด (วินาที)</label><input id="setRejoinMaxDelay" type="number" min="5" max="3600"></div>
+            <div class="field"><label>ต้องเล่นอย่างน้อย (วินาที)</label><input id="setRejoinOnlyAfter" type="number" min="0" max="300" title="ถ้าหลุดเร็วกว่านี้จะไม่นับเป็นการหลุดจริง (กันวน)"></div>
+            <div class="field"><label>เปิดกลับพร้อมกันสูงสุด (จอ)</label><input id="setRejoinMaxConcurrent" type="number" min="1" max="20"></div>
+            <div class="field"><label>รีเซ็ตจำนวนครั้งเมื่อเล่นต่อเนื่อง (นาที)</label><input id="setRejoinResetAfter" type="number" min="1" max="600"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="setRejoinBackoff"> หน่วงเพิ่มขึ้นแบบทวีคูณเมื่อหลุดซ้ำ ๆ (backoff)</label>
+          <label class="check"><input type="checkbox" id="setRejoinSameServer"> กลับเข้าเซิร์ฟเวอร์เดิม (JobId เดิม)</label>
+          <div class="field"><label>ลองคำนวณดีเลย์ดู (วินาที)</label><input id="rejoinPreview" type="text" readonly value="-"></div>
+          <label class="check"><input type="checkbox" id="setCaptchaCheck"> เปิดเช็ค Captcha อัตโนมัติ</label>
+          <label class="check"><input type="checkbox" id="setCaptchaPause"> หยุด Auto Rejoin ชั่วคราวเมื่อพบ Captcha</label>
+          <label class="check"><input type="checkbox" id="setAntiAfk"> เปิด Anti-AFK</label>
+          <div class="field"><label>Anti-AFK ทุก (วินาที)</label><input id="setAntiAfkInterval" type="number" min="15" max="1200"></div>
+        </div>
+        <div class="card">
+          <h3>Lock FPS / CPU / RAM</h3>
+          <label class="check"><input type="checkbox" id="setFpsLock"> เปิด Lock FPS</label>
+          <div class="field"><label>FPS สูงสุด</label><input id="setFpsCap" type="number" min="10" max="360"></div>
+          <label class="check"><input type="checkbox" id="setCpuLock"> เปิด Lock CPU</label>
+          <div class="field"><label>จำกัด CPU (คอร์)</label><input id="setCpuCores" type="number" min="1" max="32"></div>
+          <div class="field"><label>Priority</label><select id="setCpuPriority"><option>Idle</option><option>BelowNormal</option><option>Normal</option></select></div>
+          <label class="check"><input type="checkbox" id="setRamLock"> เปิด Lock RAM</label>
+          <div class="field"><label>จำกัด RAM ต่อ process (MB)</label><input id="setRamLimit" type="number" min="128" max="16384"></div>
+          <div class="row">
+            <button class="btn" id="applyFpsBtn">ใช้ FPS Lock ทันที</button>
+            <button class="btn" id="applyCpuRamBtn">ใช้ CPU/RAM Lock กับ Roblox ที่รันอยู่</button>
+          </div>
+          <p class="hint">FPS Lock เขียนไฟล์ AppSettings.xml ของ Roblox (มีผลเมื่อเปิดเกมครั้งถัดไป) · CPU/RAM Lock ใช้ Priority + Affinity + Job Object กับ process ที่กำลังรัน</p>
+        </div>
+        <div class="card">
+          <h3>🔔 แจ้งเตือน Discord (Webhook)</h3>
+          <div class="field">
+            <label>Webhook URL (Discord → Server Settings → Integrations → Webhooks)</label>
+            <div class="row"><input id="setWebhook" type="text" placeholder="https://discord.com/api/webhooks/..."><button class="btn ghost" id="testWebhookBtn">ทดสอบ</button></div>
+            <p class="hint" id="webhookStatus"></p>
+          </div>
+          <div class="grid2">
+            <label class="check"><input type="checkbox" id="setNotifyLaunch"> แจ้งเมื่อเปิดเกม</label>
+            <label class="check"><input type="checkbox" id="setNotifyCrash"> แจ้งเมื่อเกมหลุด/ปิด</label>
+            <label class="check"><input type="checkbox" id="setNotifyRejoin"> แจ้งเมื่อ Rejoin สำเร็จ</label>
+            <label class="check"><input type="checkbox" id="setNotifyCaptcha"> แจ้งเมื่อพบ Captcha</label>
+            <label class="check"><input type="checkbox" id="setNotifyCookie"> แจ้งเมื่อ Cookie หมดอายุ</label>
+          </div>
+          <div class="field"><label>Role ID ที่จะ @mention (ไม่บังคับ)</label><input id="setNotifyRole" type="text" placeholder="เช่น 123456789012345678"></div>
+        </div>
+        <div class="card">
+          <h3>🧹 Cookie ของ Roblox</h3>
+          <label class="check"><input type="checkbox" id="setClearCookies"> ล้าง Roblox cookie ทุกครั้งก่อนเปิดเกม (ไม่ทิ้ง cookie เก่าไว้)</label>
+          <label class="check"><input type="checkbox" id="setCookieBackup"> สำรองไฟล์ก่อนล้าง (.bak เก็บใน LocalStorage\_nekojom_backup)</label>
+          <label class="check"><input type="checkbox" id="setClearLogs"> ล้าง log ของ Roblox ด้วย</label>
+          <div class="row"><button class="btn ghost" id="clearCookiesBtn">ล้าง Cookie ตอนนี้</button><span class="hint" id="cookieStatus"></span></div>
+          <p class="hint">Roblox เก็บ cookie รวมไว้ที่ LocalStorage\RobloxCookies.dat ถ้าไม่ล้าง จอที่ 2 จะแย่ง session และทำให้จอแรกหลุด — Nekojom ให้ทุกจอได้ ticket ของบัญชีตัวเอง จึงล้างได้ปลอดภัย</p>
+        </div>
+        <div class="card">
+          <h3>🪟 หน้าต่าง Roblox</h3>
+          <label class="check"><input type="checkbox" id="setRememberWindow"> จำขนาด/ตำแหน่งหน้าต่างล่าสุดของแต่ละบัญชี (คืนให้เมื่อเปิดใหม่)</label>
+          <div class="field"><label>จำนวนคอลัมน์เวลาใช้ "จัดหน้าต่างทั้งหมด"</label><select id="setTileColumns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+        </div>
+        <div class="card">
+          <h3>Auto Update</h3>
+          <label class="check"><input type="checkbox" id="setAutoUpdate"> ตรวจสอบอัปเดตอัตโนมัติเมื่อเปิดโปรแกรม</label>
+          <div class="field"><label>URL ตรวจสอบเวอร์ชัน (GitHub Releases API)</label><input id="setUpdateUrl" type="text"></div>
+          <div class="row">
+            <button class="btn" id="checkUpdateBtn">ตรวจหาอัปเดต</button>
+            <span id="updateStatus" class="hint"></span>
+          </div>
+          <div id="updateProgressWrap" class="hidden"><div class="progress"><div id="updateProgressBar"></div></div><span id="updateProgressText"></span></div>
+        </div>
+        <div class="row"><button class="btn big" id="saveSettingsBtn">💾 บันทึก Settings</button></div>
+      </section>
+
+      <!-- Logs -->
+      <section class="page" id="page-logs">
+        <div class="page-head">
+          <div><h1>Logs</h1><p class="sub">บันทึกการทำงานของ Nekojom</p></div>
+          <div class="head-actions">
+            <button class="btn ghost" id="clearLogsBtn">ล้าง Logs</button>
+            <button class="btn ghost" id="exportLogsBtn">เปิดโฟลเดอร์ Log</button>
+          </div>
+        </div>
+        <div id="logsBox" class="logs-box"></div>
+      </section>
+
+      <!-- Credits -->
+      <section class="page" id="page-credits">
+        <div class="page-head"><div><h1>Credits</h1><p class="sub">เกี่ยวกับ Nekojom</p></div></div>
+        <div class="card credits-card">
+          <div class="credits-logo">🐱</div>
+          <h2>Nekojom</h2>
+          <p class="hint">Roblox Multi-Instance Manager — เปิดหลายจอ, Rejoin, เช็ค Captcha, รองรับ Cookie, เพิ่มด้วยชื่อผู้ใช้/รหัสผ่าน, Lock FPS/CPU/RAM, Auto Update</p>
+          <p class="hint" id="creditsVersion"></p>
+          <p class="hint">Nekojom ไม่ได้เป็นพันธมิตรกับ Roblox Corporation · Roblox เป็นเครื่องหมายการค้าของ Roblox Corporation · ใช้บัญชีของตนเองเท่านั้น</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===== Add Account Modal ===== -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Add account</h2><button class="icon-btn" id="modalClose">✕</button></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="cookie">Cookie</button>
+      <button class="tab" data-tab="password">ชื่อผู้ใช้ + รหัสผ่าน</button>
+      <button class="tab" data-tab="browser">Login ผ่านเบราว์เซอร์</button>
+    </div>
+    <div class="tab-panel active" id="tab-cookie">
+      <label>วาง Cookie (.ROBLOSECURITY)</label>
+      <textarea id="cookieInput" rows="4" placeholder="_|WARNING:-DO-NOT-SHARE-THIS..."></textarea>
+      <p class="hint">วิธีเอา Cookie: เปิดเบราว์เซอร์ → เข้า roblox.com → F12 → Application → Cookies → คัดลอกค่า .ROBLOSECURITY</p>
+    </div>
+    <div class="tab-panel" id="tab-password">
+      <label>ชื่อผู้ใช้ Roblox</label>
+      <input id="pwUsername" type="text" placeholder="เช่น nekojomz">
+      <label>รหัสผ่าน</label>
+      <input id="pwPassword" type="password" placeholder="รหัสผ่าน">
+      <p class="hint">Roblox บังคับ Captcha/2FA ตอน login ด้วยรหัสผ่าน ดังนั้นหลังเพิ่มบัญชีแล้ว ให้กด <b>Login ผ่านเบราว์เซอร์</b> เพื่อรับ Cookie อัตโนมัติ (รหัสผ่านจะถูกเก็บแบบเข้ารหัส)</p>
+    </div>
+    <div class="tab-panel" id="tab-browser">
+      <p class="hint">เปิดหน้าต่าง Login Roblox ในตัวโปรแกรม กรอกบัญชี/รหัสผ่าน + Captcha/2FA ให้เรียบร้อย โปรแกรมจะรับ Cookie ให้อัตโนมัติ</p>
+      <button class="btn" id="browserLoginBtn">🌐 เปิดหน้าต่าง Login</button>
+    </div>
+    <div class="field"><label>PlaceId (ไม่บังคับ — สำหรับ Rejoin)</label><input id="accPlaceId" type="text" placeholder="เช่น 920587237"></div>
+    <div class="field"><label>JobId (ไม่บังคับ — เซิร์ฟเวอร์เฉพาะ)</label><input id="accJobId" type="text" placeholder="เช่น 12345678-abcd-..."></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel">ยกเลิก</button>
+      <button class="btn" id="modalSave">เพิ่มบัญชี</button>
+    </div>
+    <p id="modalError" class="error"></p>
+  </div>
+</div>
+
+<!-- ===== Edit Account Modal ===== -->
+<div id="editOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><h2>แก้ไขบัญชี</h2><button class="icon-btn" id="editClose">✕</button></div>
+    <div class="field"><label>ชื่อแสดง</label><input id="editDisplayName" type="text"></div>
+    <div class="field"><label>PlaceId</label><input id="editPlaceId" type="text"></div>
+    <div class="field"><label>JobId</label><input id="editJobId" type="text"></div>
+    <div class="field"><label>กลุ่ม</label><input id="editGroup" type="text" placeholder="ชื่อกลุ่ม (ไม่บังคับ)"></div>
+    <div class="field"><label>วาง Cookie ใหม่ (ไม่บังคับ)</label><textarea id="editCookie" rows="3" placeholder="เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="editCancel">ยกเลิก</button>
+      <button class="btn" id="editSave">บันทึก</button>
+    </div>
+    <p id="editError" class="error"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
